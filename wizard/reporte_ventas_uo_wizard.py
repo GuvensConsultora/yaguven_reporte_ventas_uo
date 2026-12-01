@@ -44,6 +44,45 @@ class ReporteVentasUoWizard(models.TransientModel):
     )
 
     # -------------------------------------------------------------------------
+    # PDF del sistema anterior: venta neta sin IVA por Unidad Operativa en el rango.
+    # FA + ND − NC sobre invoice_date, igual que lupatini_reporte_diario en O17.
+    # -------------------------------------------------------------------------
+    def _ventas_por_ou(self, date_from, date_to):
+        self.env.cr.execute("""
+            SELECT
+                COALESCE(ou.name, '(Sin sucursal)') AS ou_name,
+                COALESCE(SUM(
+                    CASE WHEN am.move_type = 'out_refund'
+                         THEN -am.amount_untaxed
+                         ELSE  am.amount_untaxed
+                    END
+                ), 0.0) AS total
+            FROM account_move am
+            LEFT JOIN operating_unit ou ON ou.id = am.operating_unit_id
+            WHERE am.move_type   IN ('out_invoice', 'out_refund')
+              AND am.state        = 'posted'
+              AND am.invoice_date BETWEEN %(df)s AND %(dt)s
+              AND am.company_id   = %(cid)s
+            GROUP BY ou.id, ou.name
+            ORDER BY ou.name NULLS LAST
+        """, {'df': date_from, 'dt': date_to, 'cid': self.company_id.id})
+        return self.env.cr.dictfetchall()
+
+    def action_print_pdf(self):
+        self.ensure_one()
+        if self.date_from > self.date_to:
+            raise UserError(_('La fecha "Desde" no puede ser posterior a "Hasta".'))
+        filas = self._ventas_por_ou(self.date_from, self.date_to)
+        data = {
+            'date_from': self.date_from.strftime('%d/%m/%Y'),
+            'date_to': self.date_to.strftime('%d/%m/%Y'),
+            'company_name': self.company_id.name,
+            'filas': filas,
+            'total': sum(f['total'] for f in filas),
+        }
+        return self.env.ref('yaguven_reporte_ventas_uo.action_report_ventas_uo').report_action(self, data=data)
+
+    # -------------------------------------------------------------------------
     # Clasificación por condición de pago, NO por medio de cobro: una venta de
     # contado cobrada con tarjeta sigue siendo de contado.
     #
