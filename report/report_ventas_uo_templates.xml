@@ -50,7 +50,6 @@
         <field name="model">yaguven.reporte.ventas.uo.wizard</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">yaguven_reporte_ventas_uo.ventas_uo_doc</field>
-        <field name="report_file">yaguven_reporte_ventas_uo.ventas_uo_doc</field>
         <field name="print_report_name">'Ventas por U.O. %s a %s' % (object.date_from, object.date_to)</field>
         <field name="binding_type">report</field>
     </record>
