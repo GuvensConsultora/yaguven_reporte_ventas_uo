@@ -9,9 +9,9 @@
                 <div class="page">
                     <h2 style="text-align:center; margin-bottom:4px;">Ventas por Unidad Operativa</h2>
                     <p style="text-align:center; margin-bottom:16px;">
-                        <strong>Período:</strong> del <span t-esc="date_from"/> al <span t-esc="date_to"/>
+                        <strong>Período:</strong> del <span t-out="date_from"/> al <span t-out="date_to"/>
                         <br/>
-                        <span t-esc="company_name"/>
+                        <span t-out="company_name"/>
                     </p>
                     <table class="table table-sm o_main_table" style="width:100%;">
                         <thead>
@@ -25,7 +25,7 @@
                                 <td colspan="2" class="text-center">Sin ventas en el período seleccionado.</td>
                             </tr>
                             <tr t-foreach="filas" t-as="fila">
-                                <td t-esc="fila['ou_name']"/>
+                                <td t-out="fila['ou_name']"/>
                                 <td class="text-end">
                                     <span t-out="fila['total']" t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                 </td>
